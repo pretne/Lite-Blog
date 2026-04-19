@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人博客</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #5568d3;
+        }
+
+        .btn-success {
+            background-color: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #38a169;
+        }
+
+        .btn-danger {
+            background-color: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #e53e3e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .modal-close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 300px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .article-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .article-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .article-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transform: translateY(-5px);
+        }
+
+        .article-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .article-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .article-author {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .article-summary {
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .article-footer {
+            padding: 1rem 1.5rem;
+            background-color: #f9f9f9;
+            font-size: 0.85rem;
+            color: #999;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .article-view-count {
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .article-detail {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .article-detail-header {
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .article-detail-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .article-detail-meta {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .article-detail-content {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #444;
+        }
+
+        .article-detail-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .home-link {
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .home-link:hover {
+            opacity: 0.8;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .message.success {
+            background-color: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #48bb78;
+        }
+
+        .message.error {
+            background-color: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid #f56565;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+        }
+
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📝 个人博客</h1>
+        <div class="auth-buttons">
+            <button class="btn btn-primary" id="loginBtn" onclick="showLoginModal()">登录</button>
+            <button class="btn btn-success" id="registerBtn" onclick="showRegisterModal()">注册</button>
+            <button class="btn btn-primary" id="profileBtn" onclick="showProfile()" style="display: none;">个人主页</button>
+            <button class="btn btn-primary" id="publishBtn" onclick="showPublishModal()" style="display: none;">发布文章</button>
+            <button class="btn btn-danger" id="logoutBtn" onclick="logout()" style="display: none;">退出登录</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="message"></div>
+
+        <!-- 登录弹窗 -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-close" onclick="closeModal('loginModal')">&times;</div>
+                <div class="modal-header">登录</div>
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="loginUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="loginPassword" placeholder="请输入密码">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="login()">登录</button>
+            </div>
+        </div>
+
+        <!-- 注册弹窗 -->
+        <div id="registerModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-close" onclick="closeModal('registerModal')">&times;</div>
+                <div class="modal-header">注册账户</div>
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="registerUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <input type="email" id="registerEmail" placeholder="请输入邮箱">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="registerPassword" placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="registerNickName" placeholder="请输入昵称">
+                </div>
+                <button class="btn btn-success" style="width: 100%;" onclick="register()">注册</button>
+            </div>
+        </div>
+
+        <!-- 发布文章弹窗 -->
+        <div id="publishModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-close" onclick="closeModal('publishModal')">&times;</div>
+                <div class="modal-header">发布新文章</div>
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" id="articleTitle" placeholder="请输入文章标题">
+                </div>
+                <div class="form-group">
+                    <label>摘要</label>
+                    <input type="text" id="articleSummary" placeholder="请输入文章摘要">
+                </div>
+                <div class="form-group">
+                    <label>内容</label>
+                    <textarea id="articleContent" placeholder="请输入文章内容"></textarea>
+                </div>
+                <button class="btn btn-success" style="width: 100%;" onclick="publishArticle()">发布</button>
+            </div>
+        </div>
+
+        <!-- 文章列表 -->
+        <div id="articleListView">
+            <h2 style="margin-bottom: 2rem;">最新文章</h2>
+            <div id="articleList" class="article-grid"></div>
+            <div id="pagination" class="pagination"></div>
+        </div>
+
+        <!-- 文章详情 -->
+        <div id="articleDetailView" style="display: none;">
+            <button class="btn btn-primary" onclick="backToList()" style="margin-bottom: 1rem;">← 返回列表</button>
+            <div id="articleDetail" class="article-detail"></div>
+            
+            <!-- 文章互动按钮 -->
+            <div id="articleActions" style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; padding: 1rem; background: #f9f9f9; border-radius: 5px;">
+                <button id="likeBtn" class="btn btn-primary" onclick="toggleLike()" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span id="likeIcon">👍</span>
+                    <span id="likeText">点赞</span>
+                    <span id="likeCount">(0)</span>
+                </button>
+                <button id="favoriteBtn" class="btn btn-success" onclick="toggleFavorite()" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span id="favoriteIcon">⭐</span>
+                    <span id="favoriteText">收藏</span>
+                    <span id="favoriteCount">(0)</span>
+                </button>
+                <button id="followBtn" class="btn" style="background: #ff6b6b; color: white; display: none;" onclick="toggleFollow()">
+                    <span id="followText">关注作者</span>
+                </button>
+            </div>
+            
+            <!-- 评论区域 -->
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #f0f0f0;">
+                <h3>评论</h3>
+                
+                <!-- 发表评论 -->
+                <div id="commentFormDiv" style="margin-bottom: 2rem; display: none;">
+                    <div class="form-group">
+                        <textarea id="commentContent" placeholder="请输入评论内容..." style="min-height: 100px; margin-bottom: 1rem;"></textarea>
+                    </div>
+                    <button class="btn btn-success" onclick="postComment()">发表评论</button>
+                </div>
+                
+                <!-- 评论列表 -->
+                <div id="commentsList">
+                    <p style="color: #999; text-align: center;">暂无评论</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人主页 -->
+        <div id="profileView" style="display: none;">
+            <button class="btn btn-primary" onclick="backToList()" style="margin-bottom: 1rem;">← 返回列表</button>
+            
+            <!-- 个人信息卡片 -->
+            <div style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem;">
+                    <div id="profileAvatar" style="width: 100px; height: 100px; border-radius: 50%; background: #667eea; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                        👤
+                    </div>
+                    <div style="flex: 1;">
+                        <h2 id="profileNickName" style="margin-bottom: 0.5rem;">昵称</h2>
+                        <p id="profileUsername" style="color: #999; margin-bottom: 0.5rem;">@username</p>
+                        <p id="profileBio" style="color: #666;">个人简介</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="showEditProfile()">编辑资料</button>
+                </div>
+                
+                <!-- 统计信息 -->
+                <div style="display: flex; gap: 2rem; padding-top: 1rem; border-top: 1px solid #f0f0f0;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;" id="profileArticleCount">0</div>
+                        <div style="color: #999; font-size: 0.9rem;">文章</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;" id="profileFollowerCount">0</div>
+                        <div style="color: #999; font-size: 0.9rem;">粉丝</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;" id="profileFollowingCount">0</div>
+                        <div style="color: #999; font-size: 0.9rem;">关注</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 标签页 -->
+            <div style="background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden;">
+                <div style="display: flex; border-bottom: 2px solid #f0f0f0;">
+                    <button class="profile-tab active" data-tab="articles" onclick="switchProfileTab('articles')">我的文章</button>
+                    <button class="profile-tab" data-tab="favorites" onclick="switchProfileTab('favorites')">我的收藏</button>
+                    <button class="profile-tab" data-tab="following" onclick="switchProfileTab('following')">我的关注</button>
+                </div>
+                
+                <div id="profileContent" style="padding: 2rem;">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 编辑资料弹窗 -->
+        <div id="editProfileModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-close" onclick="closeModal('editProfileModal')">&times;</div>
+                <div class="modal-header">编辑个人资料</div>
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="editNickName" placeholder="请输入昵称">
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <input type="email" id="editEmail" placeholder="请输入邮箱">
+                </div>
+                <div class="form-group">
+                    <label>头像链接</label>
+                    <input type="text" id="editAvatar" placeholder="请输入头像图片链接">
+                </div>
+                <div class="form-group">
+                    <label>个人简介</label>
+                    <textarea id="editBio" placeholder="请输入个人简介"></textarea>
+                </div>
+                <button class="btn btn-success" style="width: 100%;" onclick="saveProfile()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .profile-tab {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: white;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .profile-tab:hover {
+            background: #f9f9f9;
+        }
+
+        .profile-tab.active {
+            color: #667eea;
+            font-weight: bold;
+            border-bottom: 3px solid #667eea;
+        }
+    </style>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8080/api';
+        let currentUser = null;
+        let currentPage = 0;
+        const pageSize = 10;
+
+        // 初始化
+        function init() {
+            const token = localStorage.getItem('token');
+            if (token) {
+                currentUser = JSON.parse(localStorage.getItem('user'));
+                updateAuthUI();
+                loadArticles();
+            } else {
+                loadArticles();
+            }
+        }
+
+        // 更新认证UI
+        function updateAuthUI() {
+            if (currentUser) {
+                document.getElementById('loginBtn').style.display = 'none';
+                document.getElementById('registerBtn').style.display = 'none';
+                document.getElementById('logoutBtn').style.display = 'inline-block';
+                document.getElementById('publishBtn').style.display = 'inline-block';
+                document.getElementById('profileBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('loginBtn').style.display = 'inline-block';
+                document.getElementById('registerBtn').style.display = 'inline-block';
+                document.getElementById('logoutBtn').style.display = 'none';
+                document.getElementById('publishBtn').style.display = 'none';
+                document.getElementById('profileBtn').style.display = 'none';
+            }
+        }
+
+        // 打开弹窗
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        // 关闭弹窗
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // 快捷方法
+        function showLoginModal() { showModal('loginModal'); }
+        function showRegisterModal() { showModal('registerModal'); }
+        function showPublishModal() { showModal('publishModal'); }
+
+        // 显示消息
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // 登录
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showMessage('请输入用户名和密码', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    localStorage.setItem('token', data.data.token);
+                    currentUser = data.data;
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    updateAuthUI();
+                    closeModal('loginModal');
+                    showMessage('登录成功');
+                    loadArticles();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('登录失败', 'error');
+            }
+        }
+
+        // 注册
+        async function register() {
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const nickName = document.getElementById('registerNickName').value;
+
+            if (!username || !email || !password || !nickName) {
+                showMessage('请填写所有字段', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, nickName })
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showMessage('注册成功，请登录');
+                    closeModal('registerModal');
+                    document.getElementById('registerUsername').value = '';
+                    document.getElementById('registerEmail').value = '';
+                    document.getElementById('registerPassword').value = '';
+                    document.getElementById('registerNickName').value = '';
+                    showModal('loginModal');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('注册失败', 'error');
+            }
+        }
+
+        // 登出
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            currentUser = null;
+            updateAuthUI();
+            loadArticles();
+            showMessage('已退出登录');
+        }
+
+        // 加载文章列表
+        async function loadArticles(page = 0) {
+            currentPage = page;
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/articles?page=${page}&size=${pageSize}`
+                );
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    const articles = data.data.content;
+                    const totalPages = data.data.totalPages;
+
+                    const articleList = document.getElementById('articleList');
+                    if (articles.length === 0) {
+                        articleList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📚</div><p>暂无文章</p></div>';
+                    } else {
+                        articleList.innerHTML = articles.map(article => `
+                            <div class="article-card" onclick="viewArticle(${article.id})">
+                                <div class="article-header">
+                                    <div class="article-title">${article.title}</div>
+                                    <div class="article-author">作者: ${article.authorNickName || article.authorName}</div>
+                                    <div class="article-summary">${article.summary || article.content.substring(0, 100)}</div>
+                                </div>
+                                <div class="article-footer">
+                                    <span>${new Date(article.createdAt).toLocaleDateString()}</span>
+                                    <span class="article-view-count">👁️ ${article.viewCount}</span>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+
+                    // 分页
+                    const pagination = document.getElementById('pagination');
+                    let paginationHTML = '';
+                    for (let i = 0; i < totalPages; i++) {
+                        paginationHTML += `
+                            <button ${i === page ? 'class="active"' : ''} onclick="loadArticles(${i})">
+                                ${i + 1}
+                            </button>
+                        `;
+                    }
+                    pagination.innerHTML = paginationHTML;
+                }
+            } catch (error) {
+                showMessage('加载文章失败', 'error');
+            }
+        }
+
+        // 查看文章详情
+        async function viewArticle(id) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/articles/${id}`);
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    const article = data.data;
+                    const detailDiv = document.getElementById('articleDetail');
+                    const actionButtons = currentUser && currentUser.userId === article.authorId 
+                        ? `<button class="btn btn-primary" onclick="editArticle(${article.id})">编辑</button>
+                           <button class="btn btn-danger" onclick="deleteArticle(${article.id})">删除</button>`
+                        : '';
+
+                    detailDiv.innerHTML = `
+                        <div class="article-detail-header">
+                            <div class="article-detail-title">${article.title}</div>
+                            <div class="article-detail-meta">
+                                作者: ${article.authorNickName || article.authorName} | 
+                                发布: ${new Date(article.createdAt).toLocaleDateString()} | 
+                                浏览: ${article.viewCount}
+                            </div>
+                        </div>
+                        <div class="article-detail-content">${article.content}</div>
+                        <div class="article-detail-actions">
+                            ${actionButtons}
+                        </div>
+                    `;
+
+                    document.getElementById('articleListView').style.display = 'none';
+                    document.getElementById('articleDetailView').style.display = 'block';
+                    
+                    // 当前文章 ID 存起来，方便评论功能使用
+                    window.currentArticleId = id;
+                    window.currentArticleAuthorId = article.authorId;
+                    
+                    // 加载点赞收藏状态
+                    loadArticleInteractions(id);
+                    
+                    // 更新评论表单显示和评论列表
+                    updateCommentUI();
+                    
+                    // 加载评论列表
+                    loadComments(id);
+                }
+            } catch (error) {
+                showMessage('加载文章失败', 'error');
+            }
+        }
+
+        // 返回列表
+        function backToList() {
+            document.getElementById('articleListView').style.display = 'block';
+            document.getElementById('articleDetailView').style.display = 'none';
+            document.getElementById('profileView').style.display = 'none';
+            loadArticles(currentPage);
+        }
+
+        // 发布文章
+        async function publishArticle() {
+            if (!currentUser) {
+                showMessage('请先登录', 'error');
+                return;
+            }
+
+            const title = document.getElementById('articleTitle').value;
+            const content = document.getElementById('articleContent').value;
+            const summary = document.getElementById('articleSummary').value;
+
+            if (!title || !content) {
+                showMessage('请输入标题和内容', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/articles`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ title, content, summary })
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showMessage('文章发布成功');
+                    closeModal('publishModal');
+                    document.getElementById('articleTitle').value = '';
+                    document.getElementById('articleContent').value = '';
+                    document.getElementById('articleSummary').value = '';
+                    loadArticles();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('发布失败', 'error');
+            }
+        }
+
+        // 删除文章
+        async function deleteArticle(id) {
+            if (confirm('确定要删除这篇文章吗？')) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/articles/${id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    const data = await response.json();
+
+                    if (data.code === 0) {
+                        showMessage('删除成功');
+                        backToList();
+                    } else {
+                        showMessage(data.message, 'error');
+                    }
+                } catch (error) {
+                    showMessage('删除失败', 'error');
+                }
+            }
+        }
+
+        // 编辑文章（简化版，实际可以弹窗编辑）
+        function editArticle(id) {
+            showMessage('编辑功能即将推出', 'success');
+        }
+
+        // ==================== 评论相关函数 ====================
+        
+        // 更新评论表单显示
+        function updateCommentUI() {
+            const commentFormDiv = document.getElementById('commentFormDiv');
+            if (currentUser) {
+                commentFormDiv.style.display = 'block';
+            } else {
+                commentFormDiv.style.display = 'none';
+            }
+        }
+
+        // 加载评论列表
+        async function loadComments(articleId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/comments/article/${articleId}?page=0&size=100`);
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    const comments = data.data.content;
+                    const commentsList = document.getElementById('commentsList');
+                    
+                    if (comments.length === 0) {
+                        commentsList.innerHTML = '<p style="color: #999; text-align: center;">暂无评论</p>';
+                    } else {
+                        commentsList.innerHTML = comments.map(comment => `
+                            <div style="padding: 1rem; border: 1px solid #eee; margin-bottom: 1rem; border-radius: 5px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <span style="font-weight: bold; color: #667eea;">${comment.authorNickName || comment.authorName}</span>
+                                    <span style="color: #999; font-size: 0.9rem;">${new Date(comment.createdAt).toLocaleDateString()}</span>
+                                </div>
+                                <div style="color: #333; margin-bottom: 0.5rem;">${comment.content}</div>
+                                ${currentUser && currentUser.userId === comment.authorId 
+                                    ? `<button class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="deleteComment(${comment.id})">删除</button>`
+                                    : ''}
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                showMessage('加载评论失败', 'error');
+            }
+        }
+
+        // 发表评论
+        async function postComment() {
+            if (!currentUser) {
+                showMessage('请先登录', 'error');
+                return;
+            }
+
+            const content = document.getElementById('commentContent').value;
+            if (!content || content.trim() === '') {
+                showMessage('评论内容不能为空', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/comments?articleId=${window.currentArticleId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ content })
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showMessage('评论发表成功');
+                    document.getElementById('commentContent').value = '';
+                    loadComments(window.currentArticleId);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('发表评论失败', 'error');
+            }
+        }
+
+        // 删除评论
+        async function deleteComment(commentId) {
+            if (!confirm('确定要删除这条评论吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/comments/${commentId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showMessage('评论删除成功');
+                    loadComments(window.currentArticleId);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('删除评论失败', 'error');
+            }
+        }
+
+        // ==================== 点赞功能 ====================
+        
+        // 加载文章互动状态
+        async function loadArticleInteractions(articleId) {
+            try {
+                const headers = {};
+                if (currentUser) {
+                    headers['Authorization'] = `Bearer ${localStorage.getItem('token')}`;
+                }
+
+                // 加载点赞状态
+                const likeResponse = await fetch(`${API_BASE_URL}/likes/article/${articleId}/status`, { headers });
+                const likeData = await likeResponse.json();
+                
+                if (likeData.code === 0) {
+                    const { isLiked, count } = likeData.data;
+                    document.getElementById('likeCount').textContent = `(${count})`;
+                    if (isLiked) {
+                        document.getElementById('likeIcon').textContent = '👍';
+                        document.getElementById('likeText').textContent = '已点赞';
+                        document.getElementById('likeBtn').style.background = '#667eea';
+                    } else {
+                        document.getElementById('likeIcon').textContent = '👍';
+                        document.getElementById('likeText').textContent = '点赞';
+                        document.getElementById('likeBtn').style.background = '#667eea';
+                    }
+                }
+
+                // 加载收藏状态
+                const favoriteResponse = await fetch(`${API_BASE_URL}/favorites/article/${articleId}/status`, { headers });
+                const favoriteData = await favoriteResponse.json();
+                
+                if (favoriteData.code === 0) {
+                    const { isFavorited, count } = favoriteData.data;
+                    document.getElementById('favoriteCount').textContent = `(${count})`;
+                    if (isFavorited) {
+                        document.getElementById('favoriteIcon').textContent = '⭐';
+                        document.getElementById('favoriteText').textContent = '已收藏';
+                        document.getElementById('favoriteBtn').style.background = '#f6ad55';
+                    } else {
+                        document.getElementById('favoriteIcon').textContent = '⭐';
+                        document.getElementById('favoriteText').textContent = '收藏';
+                        document.getElementById('favoriteBtn').style.background = '#48bb78';
+                    }
+                }
+
+                // 加载关注状态（如果不是自己的文章）
+                if (currentUser && currentUser.userId !== window.currentArticleAuthorId) {
+                    const followResponse = await fetch(`${API_BASE_URL}/follows/user/${window.currentArticleAuthorId}/status`, { headers });
+                    const followData = await followResponse.json();
+                    
+                    if (followData.code === 0) {
+                        const { isFollowing } = followData.data;
+                        document.getElementById('followBtn').style.display = 'flex';
+                        if (isFollowing) {
+                            document.getElementById('followText').textContent = '已关注';
+                            document.getElementById('followBtn').style.background = '#cbd5e0';
+                        } else {
+                            document.getElementById('followText').textContent = '关注作者';
+                            document.getElementById('followBtn').style.background = '#ff6b6b';
+                        }
+                    }
+                } else {
+                    document.getElementById('followBtn').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('加载互动状态失败', error);
+            }
+        }
+
+        // 切换点赞
+        async function toggleLike() {
+            if (!currentUser) {
+                showMessage('请先登录', 'error');
+                return;
+            }
+
+            const isLiked = document.getElementById('likeText').textContent === '已点赞';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/likes/article/${window.currentArticleId}`, {
+                    method: isLiked ? 'DELETE' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showMessage(data.data);
+                    loadArticleInteractions(window.currentArticleId);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('操作失败', 'error');
+            }
+        }
+
+        // 切换收藏
+        async function toggleFavorite() {
+            if (!currentUser) {
+                showMessage('请先登录', 'error');
+                return;
+            }
+
+            const isFavorited = document.getElementById('favoriteText').textContent === '已收藏';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/favorites/article/${window.currentArticleId}`, {
+                    method: isFavorited ? 'DELETE' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showMessage(data.data);
+                    loadArticleInteractions(window.currentArticleId);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('操作失败', 'error');
+            }
+        }
+
+        // 切换关注
+        async function toggleFollow() {
+            if (!currentUser) {
+                showMessage('请先登录', 'error');
+                return;
+            }
+
+            const isFollowing = document.getElementById('followText').textContent === '已关注';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/follows/user/${window.currentArticleAuthorId}`, {
+                    method: isFollowing ? 'DELETE' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showMessage(data.data);
+                    loadArticleInteractions(window.currentArticleId);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('操作失败', 'error');
+            }
+        }
+
+        // ==================== 个人主页功能 ====================
+        
+        // 显示个人主页
+        async function showProfile() {
+            if (!currentUser) {
+                showMessage('请先登录', 'error');
+                return;
+            }
+
+            try {
+                // 隐藏其他视图
+                document.getElementById('articleListView').style.display = 'none';
+                document.getElementById('articleDetailView').style.display = 'none';
+                document.getElementById('profileView').style.display = 'block';
+
+                // 加载用户信息
+                const response = await fetch(`${API_BASE_URL}/users/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    const user = data.data;
+                    
+                    // 更新个人信息显示
+                    document.getElementById('profileNickName').textContent = user.nickName || user.username;
+                    document.getElementById('profileUsername').textContent = '@' + user.username;
+                    document.getElementById('profileBio').textContent = user.bio || '这个人很懒，什么都没留下';
+                    
+                    // 显示头像
+                    if (user.avatar) {
+                        document.getElementById('profileAvatar').innerHTML = `<img src="${user.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                    } else {
+                        document.getElementById('profileAvatar').innerHTML = '👤';
+                    }
+
+                    // 加载关注统计
+                    const followResponse = await fetch(`${API_BASE_URL}/follows/user/${user.userId}/status`, {
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    const followData = await followResponse.json();
+                    if (followData.code === 0) {
+                        document.getElementById('profileFollowerCount').textContent = followData.data.followerCount;
+                        document.getElementById('profileFollowingCount').textContent = followData.data.followingCount;
+                    }
+
+                    // 默认加载我的文章
+                    switchProfileTab('articles');
+                }
+            } catch (error) {
+                showMessage('加载个人主页失败', 'error');
+            }
+        }
+
+        // 切换标签页
+        async function switchProfileTab(tab) {
+            // 更新标签样式
+            document.querySelectorAll('.profile-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+            const contentDiv = document.getElementById('profileContent');
+            contentDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><p>加载中...</p></div>';
+
+            try {
+                if (tab === 'articles') {
+                    // 加载我的文章
+                    const response = await fetch(`${API_BASE_URL}/users/me/articles?page=0&size=20`, {
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    const data = await response.json();
+                    
+                    if (data.code === 0) {
+                        const articles = data.data.content;
+                        document.getElementById('profileArticleCount').textContent = data.data.totalElements;
+                        
+                        if (articles.length === 0) {
+                            contentDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><p>还没有发布文章</p></div>';
+                        } else {
+                            contentDiv.innerHTML = articles.map(article => `
+                                <div class="article-card" onclick="viewArticle(${article.id})" style="margin-bottom: 1rem;">
+                                    <div class="article-header">
+                                        <div class="article-title">${article.title}</div>
+                                        <div class="article-summary">${article.summary || article.content.substring(0, 100)}</div>
+                                    </div>
+                                    <div class="article-footer">
+                                        <span>${new Date(article.createdAt).toLocaleDateString()}</span>
+                                        <span class="article-view-count">👁️ ${article.viewCount}</span>
+                                    </div>
+                                </div>
+                            `).join('');
+                        }
+                    }
+                } else if (tab === 'favorites') {
+                    // 加载我的收藏
+                    const response = await fetch(`${API_BASE_URL}/favorites/my?page=0&size=20`, {
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    const data = await response.json();
+                    
+                    if (data.code === 0) {
+                        const articles = data.data.content;
+                        
+                        if (articles.length === 0) {
+                            contentDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⭐</div><p>还没有收藏文章</p></div>';
+                        } else {
+                            contentDiv.innerHTML = articles.map(article => `
+                                <div class="article-card" onclick="viewArticle(${article.id})" style="margin-bottom: 1rem;">
+                                    <div class="article-header">
+                                        <div class="article-title">${article.title}</div>
+                                        <div class="article-author">作者: ${article.authorNickName || article.authorName}</div>
+                                        <div class="article-summary">${article.summary || article.content.substring(0, 100)}</div>
+                                    </div>
+                                    <div class="article-footer">
+                                        <span>${new Date(article.createdAt).toLocaleDateString()}</span>
+                                        <span class="article-view-count">👁️ ${article.viewCount}</span>
+                                    </div>
+                                </div>
+                            `).join('');
+                        }
+                    }
+                } else if (tab === 'following') {
+                    // 加载我的关注
+                    const response = await fetch(`${API_BASE_URL}/follows/following?page=0&size=20`, {
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    const data = await response.json();
+                    
+                    if (data.code === 0) {
+                        const users = data.data.content;
+                        
+                        if (users.length === 0) {
+                            contentDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><p>还没有关注用户</p></div>';
+                        } else {
+                            contentDiv.innerHTML = users.map(user => `
+                                <div style="padding: 1rem; border: 1px solid #eee; margin-bottom: 1rem; border-radius: 5px; display: flex; align-items: center; justify-content: space-between;">
+                                    <div>
+                                        <div style="font-weight: bold; margin-bottom: 0.5rem;">${user.nickName || user.username}</div>
+                                        <div style="color: #999; font-size: 0.9rem;">@${user.username}</div>
+                                    </div>
+                                    <span style="color: #999; font-size: 0.9rem;">关注于 ${new Date(user.createdAt).toLocaleDateString()}</span>
+                                </div>
+                            `).join('');
+                        }
+                    }
+                }
+            } catch (error) {
+                contentDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><p>加载失败</p></div>';
+            }
+        }
+
+        // 显示编辑资料弹窗
+        async function showEditProfile() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    const user = data.data;
+                    document.getElementById('editNickName').value = user.nickName || '';
+                    document.getElementById('editEmail').value = user.email || '';
+                    document.getElementById('editAvatar').value = user.avatar || '';
+                    document.getElementById('editBio').value = user.bio || '';
+                    showModal('editProfileModal');
+                }
+            } catch (error) {
+                showMessage('加载用户信息失败', 'error');
+            }
+        }
+
+        // 保存个人资料
+        async function saveProfile() {
+            const updates = {
+                nickName: document.getElementById('editNickName').value,
+                email: document.getElementById('editEmail').value,
+                avatar: document.getElementById('editAvatar').value,
+                bio: document.getElementById('editBio').value
+            };
+
+            if (!updates.nickName || !updates.email) {
+                showMessage('昵称和邮箱不能为空', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/me`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(updates)
+                });
+                const data = await response.json();
+
+                if (data.code === 0) {
+                    showMessage('保存成功');
+                    closeModal('editProfileModal');
+                    showProfile(); // 重新加载个人主页
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('保存失败', 'error');
+            }
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', init);
+
+        // 点击弹窗外部关闭
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

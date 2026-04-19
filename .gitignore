@@ -1,0 +1,64 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Build
+target/
+dist/
+build/
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+
+# Project specific
+*.pyc
+__pycache__/
+
+# Markdown docs
+*.md
+!README.md
+!**/README.md
+
+# Privacy/local data
+*.rdb
+*.sql
+*.mv.db
+*.trace.db
+backend.log
+blog-backend/data/
+
+# Local secrets
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+
+# Local git sanitization tooling (keep local only)
+.gitattributes
+scripts/git/
+.githooks/
+
+# Script files
+*.bat
+*.sh
+*.ps1
+
+# Local temp/backup
+%TEMP%/
+blog-backend/data_backup_*/
+
+.git_backup_*/

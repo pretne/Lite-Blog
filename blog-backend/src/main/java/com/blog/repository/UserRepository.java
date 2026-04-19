@@ -1,0 +1,19 @@
+package com.blog.repository;
+
+import com.blog.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+/**
+ * 用户仓储。
+ * 提供按用户名、邮箱和 ID 查询用户的基础能力。
+ */
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByUsername(String username);
+    Optional<User> findByEmail(String email);
+    boolean existsByUsername(String username);
+    boolean existsByEmail(String email);
+}
